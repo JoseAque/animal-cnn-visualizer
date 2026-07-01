@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Base reset & shared utilities
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Monospace utility */
+.mono { font-family: var(--font-mono); }
+
+/* Small caps eyebrow label, markdown/terminal flavored */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* Generic button */
+.btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:hover { background: var(--accent-blue-dim); border-color: var(--accent-blue); color: var(--accent-blue); }
+.btn:not(:disabled):hover { transform: scale(1.035); }
+.btn:not(:disabled):active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary { background: #2ECC52; border-color: #2ECC52; color: #06140A; font-weight: 700; }
+.btn.primary:hover { background: #3FE066; border-color: #3FE066; color: #06140A; }
+.btn.primary:disabled { background: var(--accent-green-dim); color: var(--accent-green); border-color: var(--accent-green); opacity: 0.5; box-shadow: none; }
+.btn.danger { background: transparent; border-color: var(--accent-red); color: var(--accent-red); }
+.btn.danger:hover { background: var(--accent-red); color: #1a0707; }
+
+/* Badge, GitHub-style pill */
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.badge.green { color: var(--accent-green); border-color: rgba(63,185,80,0.35); background: var(--accent-green-dim); }
+.badge.blue  { color: var(--accent-blue);  border-color: rgba(88,166,255,0.35); background: var(--accent-blue-dim); }
+
+/* Code fence look, used for "export model" preview */
+.code-fence {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--text-primary);
+  white-space: pre;
+  overflow: auto;
+}
+
+/* App shell — a positioning context only. The 3D canvas fills the
+   entire viewport; header and side panels float above it as glass
+   overlays so backdrop blur has something to blur. */
+#app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+[data-i18n-hidden] { display: none !important; }

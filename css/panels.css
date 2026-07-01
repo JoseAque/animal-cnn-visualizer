@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Floating panels — glass cards positioned as fixed overlays above the
+   full-bleed 3D canvas. View-only "floating" look: not draggable or
+   resizable, sized to fit their content.
+   ========================================================================== */
+#panel-left, #panel-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 96px 22px 22px;
+  overflow: hidden;
+  background: transparent;
+  z-index: 10;
+  pointer-events: none; /* let canvas drags pass through the empty gutter */
+}
+#panel-left { left: 0; }
+#panel-right { right: 0; }
+#panel-left .panel-card, #panel-right .panel-card { pointer-events: auto; }
+
+.panel-card {
+  background: var(--glass-panel);
+  backdrop-filter: blur(var(--blur-amount));
+  -webkit-backdrop-filter: blur(var(--blur-amount));
+  border: 1px solid var(--glass-panel-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.panel-card__head:hover { background: rgba(255, 255, 255, 0.03); }
+.panel-card__head .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-faint);
+  flex-shrink: 0;
+}
+.panel-card__head .dot.live { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); }
+.panel-card__title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex: 1;
+}
+.collapsible-content {
+  overflow: hidden;
+  max-height: 600px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    max-height 0.34s cubic-bezier(.4, 0, .2, 1),
+    opacity 0.24s ease,
+    transform 0.34s cubic-bezier(.4, 0, .2, 1);
+}
+.panel-card.collapsed .collapsible-content {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
+}
+.panel-card.switching-out .collapsible-content {
+  transition-duration: 0.16s, 0.12s, 0.16s;
+}
+.panel-card__body {
+  flex: 0 1 auto;
+  height: auto;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* ---- Architecture panel ---- */
+#panel-architecture { flex: 0 1 auto; min-height: 0; max-height: 64vh; }
+#panel-architecture > .collapsible-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+#layer-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+#model-name-row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 20px 16px;
+  min-height: 64px;
+  max-height: 120px;
+  border-bottom: 1px solid var(--border-soft);
+}
+#model-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+#model-meta { font-size: 11px; color: var(--text-faint); }
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.layer-row:hover { background: rgba(255, 255, 255, 0.04); }
+.layer-row.active { background: var(--accent-blue-dim); }
+.layer-row .swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.layer-row .lname {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 110px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.layer-row .lshape { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); }
+.layer-row .lheat {
+  width: 26px; height: 4px; border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.layer-row .lheat-fill { height: 100%; background: var(--accent-amber); width: 0%; }
+
+/* ---- Prediction panel ---- */
+#panel-prediction { flex: 0 1 auto; min-height: 0; max-height: 58vh; }
+#winner-card {
+  display: none;
+  margin: 14px 0 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-green);
+  background: var(--accent-green-dim);
+  text-align: center;
+  flex-shrink: 0;
+}
+.winner-image {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 7px;
+  border: 2px solid var(--accent-green);
+  border-radius: 50%;
+  object-fit: cover;
+}
+#winner-card .name { font-family: var(--font-recursive); font-size: 15px; font-weight: 700; color: var(--text-primary); text-transform: capitalize; }
+#winner-card .conf { font-family: var(--font-mono); font-size: 11px; color: var(--accent-green); margin-top: 2px; }
+
+.pred-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+.pred-row__top { display: flex; align-items: center; gap: 8px; }
+.pred-row__swatch { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pred-row__name { font-family: var(--font-recursive); font-size: 12.5px; color: var(--text-primary); flex: 1; text-transform: capitalize; }
+.pred-row__pct { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.pred-row__bar-wrap { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.pred-row__bar { height: 100%; width: 0%; border-radius: 2px; transition: width 0.6s cubic-bezier(.16,1,.3,1); }
+
+/* ---- Feature maps panel ---- */
+#panel-featuremaps { flex: 0 1 auto; min-height: 0; max-height: 50vh; height: auto; }
+#fmap-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  max-height: 60px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 4px;
+}
+.fmap-scroll-btn {
+  width: 22px; height: 22px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.fmap-scroll-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+#fmap-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+#fmap-tabs::-webkit-scrollbar { display: none; }
+.fmap-tab {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.fmap-tab.active { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--accent-blue-dim); }
+#fmap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  height: auto;
+  gap: 8px;
+  padding: 20px 16px 18px;
+}
+.fmap-thumb {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  image-rendering: pixelated;
+  cursor: zoom-in;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.fmap-thumb:hover { transform: scale(1.07); border-color: var(--accent-blue); }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-align: center;
+  padding: 16px;
+}
+
+/* ---- Narrow viewports: shrink panels, then drop the architecture
+        panel entirely so prediction/feature-maps never overlap it ---- */
+@media (max-width: 980px) {
+  :root { --panel-w: 240px; }
+  #panel-left, #panel-right { padding: 96px 14px 14px; }
+}
+@media (max-width: 700px) {
+  #panel-left { display: none; }
+}
